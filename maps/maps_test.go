@@ -1,6 +1,7 @@
 package maps
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"strings"
@@ -48,7 +49,7 @@ func TestBadAddress(t *testing.T) {
 		tint, kind string
 		z, x, y    int
 	}{{"sepia", "road", 1, 0, 0}, {"dark", "x", 1, 0, 0}, {"dark", "road", 1, 2, 0}, {"dark", "road", 23, 0, 0}} {
-		if _, err := m.Tile(c.tint, c.kind, c.z, c.x, c.y); !errors.Is(err, ErrAddress) {
+		if _, err := m.Tile(context.Background(), c.tint, c.kind, c.z, c.x, c.y); !errors.Is(err, ErrAddress) {
 			t.Errorf("%v: %v", c, err)
 		}
 	}
@@ -62,7 +63,7 @@ func TestSatelliteStyle(t *testing.T) {
 	if want := "https://maps.test/raster/imagery/{z}/{x}/{y}"; !strings.Contains(string(data), want) {
 		t.Errorf("no %s in %s", want, data)
 	}
-	if _, err := New().Raster("x", 1, 0, 0); !errors.Is(err, ErrAddress) {
+	if _, err := New().Raster(context.Background(), "x", 1, 0, 0); !errors.Is(err, ErrAddress) {
 		t.Errorf("unknown kind: %v", err)
 	}
 }

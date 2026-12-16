@@ -1,6 +1,7 @@
 package maps
 
 import (
+	"context"
 	"encoding/json"
 
 	"github.com/krishnassh/darwin-maps-server/mapkit"
@@ -17,7 +18,7 @@ const rasterZoom = 19
 
 // Raster returns a picture tile of a kind, Imagery or Overlay. No picture is nil. Errors do
 // not contain the access key.
-func (m *Maps) Raster(kind string, z, x, y int) ([]byte, error) {
+func (m *Maps) Raster(ctx context.Context, kind string, z, x, y int) ([]byte, error) {
 	fetch := map[string]func(*mapkit.Client, string, int, int, int) ([]byte, error){
 		Imagery: (*mapkit.Client).Satellite,
 		Overlay: (*mapkit.Client).Overlay,
@@ -29,7 +30,7 @@ func (m *Maps) Raster(kind string, z, x, y int) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	data, err := fetch(m.client, key, z, x, y)
+	data, err := fetch(m.client.WithContext(ctx), key, z, x, y)
 	if err != nil {
 		return nil, redact(err, key)
 	}

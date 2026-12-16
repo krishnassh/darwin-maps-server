@@ -3,6 +3,7 @@
 package maps
 
 import (
+	"context"
 	"errors"
 	"net/url"
 	"regexp"
@@ -33,9 +34,15 @@ func New() *Maps {
 	return &Maps{client: mapkit.NewClient()}
 }
 
+// Warm gets an access key ahead of the first tile, which would otherwise wait for it.
+func (m *Maps) Warm() error {
+	_, err := m.accessKey()
+	return err
+}
+
 // Tile returns the vector tile of a kind ("standard", "road" or "poi") in a tint ("light"
 // or "dark"). Errors do not contain the access key, so they can be logged.
-func (m *Maps) Tile(tint, kind string, z, x, y int) ([]byte, error) {
+func (m *Maps) Tile(ctx context.Context, tint, kind string, z, x, y int) ([]byte, error) {
 	if !validTint(tint) || kind != "standard" && kind != "road" && kind != "poi" ||
 		z < 0 || z > 22 || x < 0 || y < 0 || x >= 1<<z || y >= 1<<z {
 		return nil, ErrAddress
@@ -44,7 +51,7 @@ func (m *Maps) Tile(tint, kind string, z, x, y int) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	data, err := m.client.Tile(key, tint, kind, z, x, y)
+	data, err := m.client.WithContext(ctx).Tile(key, tint, kind, z, x, y)
 	if err != nil {
 		return nil, redact(err, key)
 	}
@@ -57,7 +64,7 @@ func (m *Maps) Tile(tint, kind string, z, x, y int) ([]byte, error) {
 
 // Image returns the PNG that a tile's "icon" property names, twice its size in points.
 // No image is nil.
-func (m *Maps) Image(tint, name string) ([]byte, error) {
+func (m *Maps) Image(ctx context.Context, tint, name string) ([]byte, error) {
 	service, query, ok := imageQuery(name)
 	if !ok || !validTint(tint) {
 		return nil, ErrAddress
@@ -66,7 +73,7 @@ func (m *Maps) Image(tint, name string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	data, err := m.client.Image(key, tint, service, query)
+	data, err := m.client.WithContext(ctx).Image(key, tint, service, query)
 	if err != nil {
 		return nil, redact(err, key)
 	}

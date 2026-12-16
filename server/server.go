@@ -46,7 +46,7 @@ func New(m *maps.Maps) http.Handler {
 			http.Error(w, "bad tile address", http.StatusBadRequest)
 			return
 		}
-		data, err := m.Raster(r.PathValue("kind"), z, x, y)
+		data, err := m.Raster(r.Context(), r.PathValue("kind"), z, x, y)
 		switch {
 		case errors.Is(err, maps.ErrAddress):
 			http.Error(w, err.Error(), http.StatusBadRequest)
@@ -61,7 +61,7 @@ func New(m *maps.Maps) http.Handler {
 		}
 	})
 	mux.HandleFunc("GET /images/{tint}/{name...}", func(w http.ResponseWriter, r *http.Request) {
-		data, err := m.Image(r.PathValue("tint"), r.PathValue("name"))
+		data, err := m.Image(r.Context(), r.PathValue("tint"), r.PathValue("name"))
 		switch {
 		case errors.Is(err, maps.ErrAddress):
 			http.Error(w, "bad image name", http.StatusBadRequest)
@@ -83,7 +83,7 @@ func New(m *maps.Maps) http.Handler {
 			http.Error(w, "bad tile address", http.StatusBadRequest)
 			return
 		}
-		data, err := m.Tile(r.PathValue("tint"), r.PathValue("kind"), z, x, y)
+		data, err := m.Tile(r.Context(), r.PathValue("tint"), r.PathValue("kind"), z, x, y)
 		switch {
 		case errors.Is(err, maps.ErrAddress):
 			http.Error(w, err.Error(), http.StatusBadRequest)
