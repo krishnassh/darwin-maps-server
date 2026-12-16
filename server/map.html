@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Darwin Maps</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"></script>
+<style>body { margin: 0 } #map { height: 100vh }</style>
+<div id="map"></div>
+<script>
+  // Follows the system's light or dark setting.
+  const tint = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  const map = new maplibregl.Map({
+    container: "map",
+    style: `/styles/${tint}.json`,
+    center: [77.66, 27.49],
+    zoom: 11,
+    minZoom: 1,
+    hash: true,
+  });
+  // Icons and road shields are fetched as the map asks for them.
+  map.on("styleimagemissing", async ({ id }) => {
+    try {
+      const image = await map.loadImage(`/images/${tint}/${id.split("/").map(encodeURIComponent).join("/")}`);
+      if (!map.hasImage(id)) map.addImage(id, image.data, { pixelRatio: 2 });
+    } catch {} // A name may have no picture.
+  });
+  map.addControl(new maplibregl.NavigationControl());
+</script>
