@@ -10,7 +10,8 @@
   const tint = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
   const map = new maplibregl.Map({
     container: "map",
-    style: `/styles/${tint}.json`,
+    // Add ?satellite to the address for satellite imagery.
+    style: `/styles/${location.search === "?satellite" ? "satellite" : tint}.json`,
     center: [77.66, 27.49],
     zoom: 11,
     minZoom: 1,

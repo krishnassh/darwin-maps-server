@@ -24,13 +24,41 @@ func New(m *maps.Maps) http.Handler {
 	})
 	mux.HandleFunc("GET /styles/{file}", func(w http.ResponseWriter, r *http.Request) {
 		tint := strings.TrimSuffix(r.PathValue("file"), ".json")
-		style, err := maps.Style("http://"+r.Host+"/tiles/"+tint, tint)
+		var style []byte
+		var err error
+		if tint == "satellite" {
+			style, err = maps.SatelliteStyle("http://" + r.Host + "/raster")
+		} else {
+			style, err = maps.Style("http://"+r.Host+"/tiles/"+tint, tint)
+		}
 		if err != nil {
 			http.NotFound(w, r)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.Write(style)
+	})
+	mux.HandleFunc("GET /raster/{kind}/{z}/{x}/{y}", func(w http.ResponseWriter, r *http.Request) {
+		z, errZ := strconv.Atoi(r.PathValue("z"))
+		x, errX := strconv.Atoi(r.PathValue("x"))
+		y, errY := strconv.Atoi(r.PathValue("y"))
+		if errZ != nil || errX != nil || errY != nil {
+			http.Error(w, "bad tile address", http.StatusBadRequest)
+			return
+		}
+		data, err := m.Raster(r.PathValue("kind"), z, x, y)
+		switch {
+		case errors.Is(err, maps.ErrAddress):
+			http.Error(w, err.Error(), http.StatusBadRequest)
+		case err != nil:
+			log.Printf("picture %s: %v", r.URL.Path, err)
+			http.Error(w, "could not load picture", http.StatusBadGateway)
+		case data == nil:
+			http.NotFound(w, r)
+		default:
+			w.Header().Set("Content-Type", http.DetectContentType(data))
+			w.Write(data)
+		}
 	})
 	mux.HandleFunc("GET /images/{tint}/{name...}", func(w http.ResponseWriter, r *http.Request) {
 		data, err := m.Image(r.PathValue("tint"), r.PathValue("name"))

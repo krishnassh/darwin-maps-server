@@ -7,6 +7,30 @@ import (
 	"github.com/krishnassh/darwin-maps-server/config"
 )
 
+// Satellite fetches a JPEG of satellite imagery, 256 pixels square.
+func (c *Client) Satellite(accessKey string, z, x, y int) ([]byte, error) {
+	return c.picture(config.SatelliteURL, accessKey, z, x, y, map[string]string{
+		"style": "7", "scale": "1", "v": config.SatelliteVersion,
+	})
+}
+
+// Overlay fetches a PNG of the roads and names that go over imagery, 512 pixels square.
+func (c *Client) Overlay(accessKey string, z, x, y int) ([]byte, error) {
+	return c.picture(config.OverlayURL, accessKey, z, x, y, map[string]string{
+		"style": "46", "scale": "2", "v": config.TileVersion, "lang": "en",
+		"country": "IN", "region": "IN", "poi": "1",
+	})
+}
+
+func (c *Client) picture(address, accessKey string, z, x, y int, extra map[string]string) ([]byte, error) {
+	query := url.Values{"size": {"1"}, "accessKey": {accessKey},
+		"z": {strconv.Itoa(z)}, "x": {strconv.Itoa(x)}, "y": {strconv.Itoa(y)}}
+	for name, value := range extra {
+		query.Set(name, value)
+	}
+	return c.get(address+"?"+query.Encode(), "")
+}
+
 // Image fetches a PNG, at twice its size in points, from the "icon" or "shield" service.
 // No image is nil.
 func (c *Client) Image(accessKey, tint, service string, query url.Values) ([]byte, error) {

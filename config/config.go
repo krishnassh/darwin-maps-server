@@ -10,6 +10,12 @@ const (
 	TileURL = "https://cdn.apple-mapkit.com/md/v1/vtile"
 
 	ImageURL = "https://cdn.apple-mapkit.com/md/v1"
+
+	SatelliteURL = "https://sat-cdn.apple-mapkit.com/tile"
+	OverlayURL   = "https://cdn.apple-mapkit.com/ti/tile"
+	// SatelliteVersion is the imagery's version, from the bootstrap response.
+	SatelliteVersion = "10491"
+
 	// TileVersion is the tile data version from Apple's manifest.
 	TileVersion = "2612153"
 

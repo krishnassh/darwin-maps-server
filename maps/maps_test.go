@@ -53,3 +53,16 @@ func TestBadAddress(t *testing.T) {
 		}
 	}
 }
+
+func TestSatelliteStyle(t *testing.T) {
+	data, err := SatelliteStyle("https://maps.test/raster")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "https://maps.test/raster/imagery/{z}/{x}/{y}"; !strings.Contains(string(data), want) {
+		t.Errorf("no %s in %s", want, data)
+	}
+	if _, err := New().Raster("x", 1, 0, 0); !errors.Is(err, ErrAddress) {
+		t.Errorf("unknown kind: %v", err)
+	}
+}
