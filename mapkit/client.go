@@ -16,7 +16,11 @@ type Client struct {
 
 // NewClient returns a Client with a request timeout.
 func NewClient() *Client {
-	return &Client{http: &http.Client{Timeout: config.Timeout}}
+	// A map asks for many tiles at once, and the imagery host speaks only HTTP/1.1, so keep
+	// those connections open. The default of two has most tiles waiting on a new handshake.
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	transport.MaxIdleConnsPerHost = 32
+	return &Client{http: &http.Client{Timeout: config.Timeout, Transport: transport}}
 }
 
 // get requests url with browser-like headers and returns the body of a 200 response,

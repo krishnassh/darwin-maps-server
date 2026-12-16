@@ -43,11 +43,15 @@ func SatelliteStyle(tiles string) ([]byte, error) {
 	for _, kind := range []string{Imagery, Overlay} {
 		sources[kind] = object{
 			"type": "raster", "tiles": []string{tiles + "/" + kind + "/{z}/{x}/{y}"},
-			// The overlay's pictures are 512 pixels, which keeps them sharp on a phone.
-			"tileSize": 256, "minzoom": MinZoom, "maxzoom": rasterZoom,
+			// Large tiles, so that a screen takes a quarter as many requests.
+			"tileSize": 512, "minzoom": MinZoom, "maxzoom": rasterZoom,
 			"attribution": "Imagery © Apple",
 		}
-		layers = append(layers, object{"id": kind, "type": "raster", "source": kind})
+		layers = append(layers, object{
+			"id": kind, "type": "raster", "source": kind,
+			// Show each picture as soon as it arrives.
+			"paint": object{"raster-fade-duration": 0},
+		})
 	}
 	return json.Marshal(object{"version": 8, "sources": sources, "layers": layers})
 }
